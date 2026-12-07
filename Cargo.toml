@@ -1,0 +1,29 @@
+[package]
+name = "lumen"
+version = "0.1.0"
+edition = "2021"
+authors = ["Nikhil Bhojwani <works.nikhil@gmail.com>"]
+license = "GPL-3.0-or-later"
+description = "Fast, lightweight desktop app for Philips WiZ bulbs on the local network"
+repository = "https://github.com/works-nikhil/lumen-wiz"
+readme = "README.md"
+keywords = ["wiz", "slint", "desktop", "smart-home", "bulb"]
+categories = ["gui"]
+publish = false
+
+[dependencies]
+dirs = "6"
+fs4 = "0.12"
+if-addrs = "0.13"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+slint = "1.17"
+ureq = "2"
+
+[build-dependencies]
+slint-build = "1.17"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6.5"
+objc2-app-kit = { version = "0.3.2", default-features = false, features = ["NSApplication", "NSImage"] }
+objc2-foundation = { version = "0.3.2", default-features = false, features = ["NSData"] }

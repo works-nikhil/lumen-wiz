@@ -1,0 +1,2018 @@
+import "../assets/fonts/PlusJakartaSans.ttf";
+import { LineEdit, ScrollView, Palette } from "std-widgets.slint";
+
+export struct BulbItem {
+    ip: string,
+    name: string,
+    power: bool,
+    online: bool,
+    brightness: int,
+    scene-id: int,
+    tint: color,
+    selected: bool,
+}
+
+export struct SceneItem {
+    id: int,
+    name: string,
+    kind: string,
+    favorite: bool,
+    swatch: color,
+}
+
+export struct ColorItem {
+    id: int,
+    name: string,
+    swatch: color,
+    favorite: bool,
+    r: int,
+    g: int,
+    b: int,
+}
+
+export struct FavItem {
+    id: int,
+    name: string,
+    custom: bool,
+    swatch: color,
+}
+
+export struct Strings {
+    nav-bulbs: string,
+    nav-scenes: string,
+    nav-info: string,
+    nav-settings: string,
+    nav-about: string,
+    nav-quit: string,
+    brightness: string,
+    on: string,
+    off: string,
+    no-bulb: string,
+    bulbs-title: string,
+    bulbs-sub: string,
+    selected: string,
+    searching: string,
+    add-device: string,
+    retry: string,
+    scan: string,
+    empty: string,
+    rename: string,
+    delete: string,
+    offline: string,
+    scenes-title: string,
+    scenes-sub: string,
+    favorites: string,
+    no-favorites: string,
+    available: string,
+    search: string,
+    tag-all: string,
+    tag-static: string,
+    tag-dynamic: string,
+    tag-custom: string,
+    add-color: string,
+    apply: string,
+    favorite: string,
+    unfavorite: string,
+    info-title: string,
+    info-sub: string,
+    info-missing: string,
+    refresh: string,
+    module: string,
+    ip: string,
+    port: string,
+    mac: string,
+    state: string,
+    scene: string,
+    firmware: string,
+    home: string,
+    room: string,
+    signal: string,
+    settings-title: string,
+    theme: string,
+    theme-dark: string,
+    theme-light: string,
+    language: string,
+    delete-profile: string,
+    delete-profile-body: string,
+    open-folder: string,
+    updates: string,
+    close-hint: string,
+    about-title: string,
+    version: string,
+    disclaimer: string,
+    license: string,
+    save: string,
+    cancel: string,
+    add: string,
+    add-title: string,
+    ip-hint: string,
+    rename-title: string,
+    name-hint: string,
+    color-title: string,
+    color-name: string,
+    red: string,
+    green: string,
+    blue: string,
+    confirm-title: string,
+    tray-show: string,
+    tray-toggle: string,
+    tray-quit: string,
+}
+
+export global Theme {
+    in-out property <bool> dark: true;
+    out property <color> room: dark ? #0E1218 : #E4EAF2;
+    out property <color> stage: dark ? #161C28 : #F7F9FC;
+    out property <color> panel: dark ? #222A3A : #FFFFFF;
+    out property <color> panel-hover: dark ? #2C3548 : #EEF2F7;
+    out property <color> track: dark ? #0B0F16 : #D5DEEA;
+    out property <color> line: dark ? #3A4558 : #D3DCE8;
+    out property <color> ink: dark ? #F5F7FB : #141A24;
+    out property <color> muted: dark ? #A7B1C2 : #4E5A6E;
+    out property <color> on-ink: dark ? #141A24 : #F7F9FC;
+    out property <color> iris: dark ? #C9D4FF : #243EAE;
+    out property <color> danger: dark ? #FFB1AC : #9E221C;
+    out property <color> danger-fill: #C53632;
+    out property <color> on-danger: #FFFFFF;
+    out property <color> unlit: dark ? #3A4458 : #C5D0DE;
+    out property <color> unlit-edge: dark ? #6A768C : #7E8BA0;
+    out property <string> sans: "Plus Jakarta Sans";
+}
+
+component Glyph inherits Rectangle {
+    in property <string> kind;
+    in property <color> glyph: Theme.ink;
+    in property <bool> filled: false;
+    width: 18px;
+    height: 18px;
+    accessible-role: none;
+
+    function path(name: string) -> string {
+        if name == "power" {
+            "M 12 3.2 L 12 11.2 M 7.2 6.6 A 7.4 7.4 0 1 0 16.8 6.6"
+        } else if name == "star" {
+            "M 12 3.2 L 14.5 8.7 L 20.6 9.2 L 15.9 13.3 L 17.4 19.4 L 12 16.2 L 6.6 19.4 L 8.1 13.3 L 3.4 9.2 L 9.5 8.7 Z"
+        } else if name == "left" {
+            "M 14.5 5 L 8.5 12 L 14.5 19"
+        } else if name == "right" {
+            "M 9.5 5 L 15.5 12 L 9.5 19"
+        } else if name == "search" {
+            "M 11 18 A 6.5 6.5 0 1 1 11 5 A 6.5 6.5 0 1 1 11 18 M 15.5 15.5 L 20.5 20.5"
+        } else if name == "plus" {
+            "M 12 5 L 12 19 M 5 12 L 19 12"
+        } else if name == "more" {
+            "M 5 12 L 7 12 M 11 12 L 13 12 M 17 12 L 19 12"
+        } else if name == "gear" {
+            "M 12 8 A 4 4 0 1 0 12 16 A 4 4 0 1 0 12 8 M 12 3.5 L 12 6 M 12 18 L 12 20.5 M 3.5 12 L 6 12 M 18 12 L 20.5 12 M 6.2 6.2 L 8 8 M 16 16 L 17.8 17.8 M 17.8 6.2 L 16 8 M 8 16 L 6.2 17.8"
+        } else {
+            "M 5 12 L 19 12"
+        }
+    }
+
+    Path {
+        width: 100%;
+        height: 100%;
+        viewbox-width: 24;
+        viewbox-height: 24;
+        stroke: root.glyph;
+        stroke-width: 1.7px;
+        stroke-line-cap: round;
+        stroke-line-join: round;
+        fill: root.filled ? root.glyph : transparent;
+        commands: root.path(root.kind);
+    }
+}
+
+component TextButton inherits Rectangle {
+    in property <string> label;
+    in property <string> hint: label;
+    in property <string> icon: "";
+    in property <bool> primary: false;
+    in property <bool> danger: false;
+    in property <bool> solid: false;
+    in property <bool> quiet: false;
+    in property <bool> align-start: false;
+    in property <bool> enabled: true;
+    in property <bool> compact: false;
+    callback clicked();
+    horizontal-stretch: 0;
+    vertical-stretch: 0;
+    height: root.compact ? 32px : 36px;
+    min-width: 36px;
+    border-radius: 10px;
+    border-width: keys.has-focus ? 2px : 1px;
+    opacity: root.enabled ? 1 : 0.45;
+    property <color> mark: root.solid ? Theme.on-danger : root.primary ? Theme.on-ink : root.danger ? Theme.danger : root.quiet ? Theme.muted : Theme.ink;
+    border-color: keys.has-focus ? Theme.iris : root.danger && !root.solid ? Theme.danger : root.quiet || root.primary || root.solid ? transparent : Theme.line;
+    background: !root.enabled ? Theme.panel : root.solid ? Theme.danger-fill : root.primary ? Theme.ink : root.quiet ? (hit.has-hover ? Theme.panel-hover : transparent) : (hit.has-hover ? Theme.panel-hover : Theme.panel);
+    animate background { duration: 150ms; easing: ease-out; }
+    animate border-color { duration: 150ms; easing: ease-out; }
+    accessible-role: button;
+    accessible-label: root.hint;
+    accessible-enabled: root.enabled;
+    accessible-action-default => {
+        if root.enabled {
+            root.clicked();
+        }
+    }
+    forward-focus: keys;
+
+    HorizontalLayout {
+        padding-left: root.compact ? 10px : 14px;
+        padding-right: root.compact ? 10px : 14px;
+        spacing: 8px;
+        alignment: root.align-start ? start : center;
+        cross-axis-alignment: center;
+        if root.icon != "": Glyph {
+            kind: root.icon;
+            glyph: root.mark;
+        }
+        Text {
+            text: root.label;
+            font-family: Theme.sans;
+            font-size: root.compact ? 13px : 14px;
+            font-weight: 600;
+            color: root.mark;
+            horizontal-stretch: 0;
+            vertical-stretch: 0;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+            accessible-role: none;
+        }
+    }
+
+    keys := FocusScope {
+        x: 0;
+        y: 0;
+        width: parent.width;
+        height: parent.height;
+        focus-on-click: false;
+        key-pressed(event) => {
+            if !root.enabled {
+                reject
+            } else if event.text == Key.Return || event.text == Key.Space {
+                root.clicked();
+                accept
+            } else {
+                reject
+            }
+        }
+    }
+
+    hit := TouchArea {
+        mouse-cursor: root.enabled ? pointer : default;
+        clicked => {
+            if root.enabled {
+                root.clicked();
+            }
+        }
+    }
+}
+
+component Segment inherits Rectangle {
+    in property <string> label;
+    in property <bool> active;
+    callback clicked();
+    horizontal-stretch: 0;
+    vertical-stretch: 0;
+    height: 32px;
+    border-radius: 10px;
+    border-width: keys.has-focus ? 2px : 0px;
+    border-color: keys.has-focus ? Theme.iris : transparent;
+    background: root.active ? Theme.panel : hit.has-hover ? Theme.panel-hover : transparent;
+    animate background { duration: 150ms; easing: ease-out; }
+    accessible-role: button;
+    accessible-checkable: true;
+    accessible-checked: root.active;
+    accessible-label: root.label;
+    accessible-action-default => {
+        root.clicked();
+    }
+    forward-focus: keys;
+
+    HorizontalLayout {
+        padding-left: 12px;
+        padding-right: 12px;
+        alignment: center;
+        cross-axis-alignment: center;
+        Text {
+            text: root.label;
+            font-family: Theme.sans;
+            font-size: 13px;
+            font-weight: root.active ? 600 : 500;
+            color: root.active ? Theme.ink : Theme.muted;
+            horizontal-stretch: 0;
+            vertical-stretch: 0;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+            accessible-role: none;
+        }
+    }
+
+    keys := FocusScope {
+        x: 0;
+        y: 0;
+        width: parent.width;
+        height: parent.height;
+        focus-on-click: false;
+        key-pressed(event) => {
+            if event.text == Key.Return || event.text == Key.Space {
+                root.clicked();
+                accept
+            } else {
+                reject
+            }
+        }
+    }
+
+    hit := TouchArea {
+        mouse-cursor: pointer;
+        clicked => {
+            root.clicked();
+        }
+    }
+}
+
+component Lamp inherits Rectangle {
+    in property <bool> lit;
+    in property <color> tint;
+    in property <float> level: 100;
+    in property <length> lamp-size: 200px;
+    width: root.lamp-size;
+    height: root.lamp-size;
+    property <float> glow: root.lit ? 0.55 + 0.45 * max(0, min(100, root.level)) / 100 : 0;
+    property <bool> hero: root.lamp-size >= 140px;
+
+    Rectangle {
+        width: root.hero ? parent.width : 0px;
+        height: root.hero ? parent.height : 0px;
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        border-radius: self.width / 2;
+        background: root.tint.with-alpha(root.lit ? 0.1 * root.glow : 0);
+        animate background { duration: 180ms; easing: ease-out; }
+    }
+
+    Rectangle {
+        width: root.hero ? parent.width * 0.78 : parent.width;
+        height: root.hero ? parent.height * 0.78 : parent.height;
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        border-radius: self.width / 2;
+        clip: true;
+        background: root.lit ? root.tint.mix(#ffffff, 0.08 * root.glow) : Theme.unlit;
+        border-width: 2px;
+        border-color: root.lit ? root.tint.brighter(0.35) : Theme.unlit-edge;
+        animate background { duration: 180ms; easing: ease-out; }
+
+        Rectangle {
+            width: 46%;
+            height: 14%;
+            x: (parent.width - self.width) / 2;
+            y: parent.height * 0.18;
+            border-radius: self.height / 2;
+            background: #ffffff;
+            opacity: root.lit ? 0.42 * root.glow : 0.14;
+        }
+    }
+}
+
+component RangeSlider inherits Rectangle {
+    in-out property <float> value;
+    in property <float> minimum: 0;
+    in property <float> maximum: 100;
+    in property <float> step: 1;
+    in property <string> label;
+    in property <color> track: Theme.ink;
+    callback released(float);
+    callback moved(float);
+    height: 36px;
+    border-radius: 8px;
+    border-width: 2px;
+    border-color: keys.has-focus ? Theme.iris : transparent;
+    accessible-role: slider;
+    accessible-label: root.label;
+    accessible-value: round(root.value);
+    accessible-value-minimum: round(root.minimum);
+    accessible-value-maximum: round(root.maximum);
+    accessible-value-step: root.step;
+    forward-focus: keys;
+    property <length> knob: 18px;
+    property <length> travel: max(1px, root.width - root.knob);
+    property <float> span: max(0.001, root.maximum - root.minimum);
+    property <float> unit: max(0, min(1, (root.value - root.minimum) / root.span));
+    property <length> head: root.knob / 2 + root.travel * root.unit;
+
+    function place(px: length) {
+        if root.travel <= 1px {
+            return;
+        }
+        root.value = root.minimum + max(0, min(1, (px - root.knob / 2) / root.travel)) * root.span;
+    }
+
+    function nudge(delta: float) {
+        root.value = max(root.minimum, min(root.maximum, root.value + delta));
+        root.released(root.value);
+    }
+
+    Rectangle {
+        x: 0px;
+        y: (parent.height - self.height) / 2;
+        height: 6px;
+        width: parent.width;
+        border-radius: 3px;
+        background: Theme.line;
+        clip: true;
+        Rectangle {
+            x: 0px;
+            y: 0px;
+            height: parent.height;
+            width: max(0px, root.head);
+            border-radius: 3px;
+            background: root.track;
+        }
+    }
+
+    Rectangle {
+        width: root.knob;
+        height: root.knob;
+        border-radius: root.knob / 2;
+        background: #141A24;
+        border-width: 2px;
+        border-color: #F5F7FB;
+        x: max(0px, root.head - root.knob / 2);
+        y: (parent.height - self.height) / 2;
+    }
+
+    keys := FocusScope {
+        x: 0;
+        y: 0;
+        width: parent.width;
+        height: parent.height;
+        focus-on-click: false;
+        key-pressed(event) => {
+            if event.text == Key.LeftArrow || event.text == Key.DownArrow {
+                root.nudge(-root.step);
+                accept
+            } else if event.text == Key.RightArrow || event.text == Key.UpArrow {
+                root.nudge(root.step);
+                accept
+            } else {
+                reject
+            }
+        }
+    }
+
+    property <bool> sliding: false;
+
+    hit := TouchArea {
+        mouse-cursor: pointer;
+        moved => {
+            if root.sliding {
+                root.place(self.mouse-x);
+                root.moved(root.value);
+            }
+        }
+        pointer-event(event) => {
+            if event.kind == PointerEventKind.down {
+                root.sliding = true;
+                root.place(self.mouse-x);
+                root.moved(root.value);
+            } else if event.kind == PointerEventKind.up {
+                if root.sliding {
+                    root.place(self.mouse-x);
+                    root.released(root.value);
+                }
+                root.sliding = false;
+            } else if event.kind == PointerEventKind.cancel {
+                root.sliding = false;
+            }
+        }
+    }
+}
+
+component Fact inherits Rectangle {
+    in property <string> label;
+    in property <string> value;
+    height: 40px;
+    HorizontalLayout {
+        spacing: 16px;
+        alignment: start;
+        Text {
+            text: root.label;
+            font-family: Theme.sans;
+            font-size: 13px;
+            color: Theme.muted;
+            width: 120px;
+            vertical-alignment: center;
+            accessible-role: none;
+        }
+        Text {
+            text: root.value;
+            font-family: Theme.sans;
+            font-size: 15px;
+            font-weight: 500;
+            color: Theme.ink;
+            horizontal-stretch: 1;
+            overflow: elide;
+            vertical-alignment: center;
+        }
+    }
+}
+
+component RailButton inherits Rectangle {
+    in property <string> kind;
+    in property <string> label;
+    in property <bool> enabled: true;
+    callback clicked();
+    width: 36px;
+    height: 36px;
+    horizontal-stretch: 0;
+    vertical-stretch: 0;
+    border-radius: 10px;
+    border-width: keys.has-focus ? 2px : 1px;
+    border-color: keys.has-focus ? Theme.iris : Theme.line;
+    background: hit.has-hover && root.enabled ? Theme.panel-hover : Theme.panel;
+    opacity: root.enabled ? 1 : 0.45;
+    accessible-role: button;
+    accessible-label: root.label;
+    accessible-enabled: root.enabled;
+    accessible-action-default => {
+        if root.enabled {
+            root.clicked();
+        }
+    }
+    forward-focus: keys;
+
+    Glyph {
+        kind: root.kind;
+        glyph: Theme.ink;
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+    }
+
+    keys := FocusScope {
+        x: 0px;
+        y: 0px;
+        width: parent.width;
+        height: parent.height;
+        focus-on-click: false;
+        key-pressed(event) => {
+            if root.enabled && (event.text == Key.Return || event.text == Key.Space) {
+                root.clicked();
+                accept
+            } else {
+                reject
+            }
+        }
+    }
+
+    hit := TouchArea {
+        mouse-cursor: root.enabled ? pointer : default;
+        clicked => {
+            if root.enabled {
+                root.clicked();
+            }
+        }
+    }
+}
+
+component MenuRow inherits Rectangle {
+    in property <string> label;
+    in property <bool> danger: false;
+    callback clicked();
+    height: 32px;
+    border-radius: 8px;
+    background: hit.has-hover ? Theme.panel-hover : transparent;
+    accessible-role: button;
+    accessible-label: root.label;
+    accessible-action-default => {
+        root.clicked();
+    }
+    forward-focus: keys;
+
+    Text {
+        text: root.label;
+        font-family: Theme.sans;
+        font-size: 13px;
+        font-weight: 600;
+        color: root.danger ? Theme.danger : Theme.ink;
+        x: 8px;
+        y: (parent.height - self.height) / 2;
+        horizontal-alignment: left;
+    }
+
+    keys := FocusScope {
+        x: 0px;
+        y: 0px;
+        width: parent.width;
+        height: parent.height;
+        focus-on-click: false;
+        key-pressed(event) => {
+            if event.text == Key.Return || event.text == Key.Space {
+                root.clicked();
+                accept
+            } else {
+                reject
+            }
+        }
+    }
+
+    hit := TouchArea {
+        mouse-cursor: pointer;
+        clicked => {
+            root.clicked();
+        }
+    }
+}
+
+component SwatchTile inherits Rectangle {
+    in property <color> tint;
+    in property <string> label;
+    in property <string> star-label: "";
+    in property <bool> active;
+    in property <bool> starred;
+    in property <bool> show-star: true;
+    in property <bool> plus: false;
+    in property <bool> editable: false;
+    in property <bool> draggable: false;
+    in property <string> rename-label: "";
+    in property <string> remove-label: "";
+    in property <length> tile-width: 88px;
+    callback chosen();
+    callback starred-toggle();
+    callback dropped(length);
+    callback rename();
+    callback remove();
+    horizontal-stretch: 0;
+    vertical-stretch: 0;
+    width: root.tile-width;
+    preferred-width: root.tile-width;
+    height: 76px;
+    accessible-role: button;
+    accessible-label: root.label;
+    accessible-checkable: true;
+    accessible-checked: root.active;
+    accessible-action-default => {
+        root.chosen();
+    }
+    forward-focus: keys;
+
+    VerticalLayout {
+        padding-top: 4px;
+        spacing: 4px;
+        alignment: start;
+        cross-axis-alignment: center;
+        Rectangle {
+            width: 44px;
+            height: 44px;
+            horizontal-stretch: 0;
+            border-radius: 22px;
+            border-width: root.active || keys.has-focus ? 2px : root.plus ? 1px : 0px;
+            border-color: root.active || keys.has-focus ? Theme.iris : Theme.line;
+            background: root.plus ? Theme.panel : transparent;
+            if !root.plus: Lamp {
+                lamp-size: root.active || keys.has-focus ? 40px : 44px;
+                lit: true;
+                tint: root.tint;
+                level: 100;
+                x: (parent.width - self.width) / 2;
+                y: (parent.height - self.height) / 2;
+            }
+            if root.plus: Glyph {
+                kind: "plus";
+                glyph: Theme.ink;
+                x: (parent.width - self.width) / 2;
+                y: (parent.height - self.height) / 2;
+            }
+        }
+        Text {
+            text: root.label;
+            font-family: Theme.sans;
+            font-size: 12px;
+            font-weight: root.active ? 600 : 500;
+            color: root.active ? Theme.ink : Theme.muted;
+            width: parent.width;
+            horizontal-alignment: center;
+            overflow: elide;
+            accessible-role: none;
+        }
+    }
+
+    star-chip := Rectangle {
+        visible: root.show-star && (hit.has-hover || root.starred);
+        width: 22px;
+        height: 22px;
+        x: (parent.width / 2) + 8px;
+        y: 0px;
+        border-radius: 11px;
+        background: Theme.stage;
+        accessible-role: button;
+        accessible-label: root.star-label;
+        accessible-checkable: true;
+        accessible-checked: root.starred;
+        accessible-action-default => {
+            root.starred-toggle();
+        }
+        Glyph {
+            kind: "star";
+            filled: root.starred;
+            glyph: root.starred ? Theme.iris : Theme.muted;
+            width: 14px;
+            height: 14px;
+            x: (parent.width - self.width) / 2;
+            y: (parent.height - self.height) / 2;
+        }
+        TouchArea {
+            mouse-cursor: pointer;
+            clicked => {
+                root.starred-toggle();
+            }
+        }
+    }
+
+    edit-menu := PopupWindow {
+        x: 0px;
+        y: 24px;
+        width: 148px;
+        height: edit-col.preferred-height;
+        close-policy: close-on-click-outside;
+        edit-col := Rectangle {
+            background: Theme.stage;
+            border-radius: 12px;
+            border-width: 1px;
+            border-color: Theme.line;
+            VerticalLayout {
+                padding: 4px;
+                spacing: 4px;
+                MenuRow {
+                    label: root.rename-label;
+                    clicked => {
+                        edit-menu.close();
+                        root.rename();
+                    }
+                }
+                MenuRow {
+                    label: root.remove-label;
+                    danger: true;
+                    clicked => {
+                        edit-menu.close();
+                        root.remove();
+                    }
+                }
+            }
+        }
+    }
+
+    Rectangle {
+        visible: root.editable && (hit.has-hover || edit-menu.is-open);
+        width: 22px;
+        height: 22px;
+        x: (parent.width / 2) - 30px;
+        y: 0px;
+        border-radius: 11px;
+        background: Theme.stage;
+        accessible-role: button;
+        accessible-label: root.rename-label;
+        Glyph {
+            kind: "more";
+            glyph: Theme.muted;
+            width: 14px;
+            height: 14px;
+            x: (parent.width - self.width) / 2;
+            y: (parent.height - self.height) / 2;
+        }
+        TouchArea {
+            mouse-cursor: pointer;
+            clicked => {
+                edit-menu.show();
+            }
+        }
+    }
+
+    keys := FocusScope {
+        x: 0px;
+        y: 0px;
+        width: parent.width;
+        height: parent.height;
+        focus-on-click: false;
+        key-pressed(event) => {
+            if event.text == Key.Return || event.text == Key.Space {
+                root.chosen();
+                accept
+            } else {
+                reject
+            }
+        }
+    }
+
+    hit := TouchArea {
+        mouse-cursor: pointer;
+        clicked => {
+            if !root.draggable {
+                root.chosen();
+            }
+        }
+        pointer-event(event) => {
+            if root.draggable && event.kind == PointerEventKind.up {
+                root.dropped(self.mouse-x - self.pressed-x);
+            }
+        }
+    }
+}
+
+export component MainWindow inherits Window {
+    title: "Lumen WiZ";
+    icon: @image-url("../assets/icon.png");
+    default-font-family: "Plus Jakarta Sans";
+    default-font-size: 14px;
+    default-font-weight: 400;
+    preferred-width: 920px;
+    preferred-height: 620px;
+    min-width: 820px;
+    min-height: 560px;
+    background: Theme.room;
+
+    in-out property <Strings> tr;
+    in-out property <[BulbItem]> bulbs;
+    in-out property <[SceneItem]> scenes;
+    in-out property <[ColorItem]> colors;
+    in-out property <[FavItem]> favorites;
+    in-out property <int> page: 0;
+    in-out property <int> tag: 0;
+    in-out property <bool> show-scenes: true;
+    in-out property <bool> show-colors: true;
+    in-out property <bool> discovering: false;
+    in-out property <bool> has-active: false;
+    in-out property <bool> active-power: false;
+    in-out property <bool> active-online: false;
+    in-out property <string> status: "";
+    in-out property <string> active-name: "";
+    in-out property <string> active-ip: "";
+    in-out property <float> brightness: 100;
+    in-out property <color> active-tint: #D7E2F5;
+    in-out property <int> active-scene: 0;
+    in-out property <int> active-rssi: 0;
+    in-out property <int> active-r: 0;
+    in-out property <int> active-g: 0;
+    in-out property <int> active-b: 0;
+    in-out property <string> dialog: "";
+    in-out property <string> dialog-error: "";
+    in-out property <string> dialog-body: "";
+    in-out property <string> draft: "";
+    in-out property <int> editing-id: -1;
+    in-out property <float> pr: 255;
+    in-out property <float> pg: 160;
+    in-out property <float> pb: 40;
+    in-out property <color> swatch: #ffa028;
+    in-out property <int> theme-index: 0;
+    in-out property <[string]> theme-labels: ["Dark", "Light"];
+    in-out property <string> version-text: "0.1.0";
+    in-out property <string> info-name: "";
+    in-out property <string> info-module: "";
+    in-out property <string> info-ip: "";
+    in-out property <string> info-port: "";
+    in-out property <string> info-mac: "";
+    in-out property <string> info-state: "";
+    in-out property <string> info-scene: "";
+    in-out property <string> info-fw: "";
+    in-out property <string> info-home: "";
+    in-out property <string> info-room: "";
+    in-out property <string> info-rssi: "";
+
+    callback select-bulb(string);
+    callback toggle-bulb(string);
+    callback begin-rename(string);
+    callback begin-delete(string);
+    callback submit-add(string);
+    callback submit-rename(string);
+    callback save-color(string, int, int, int, int);
+    callback confirm-delete();
+    callback preview(int, int, int);
+    callback search-changed(string);
+    callback tag-changed(int);
+    callback retry-discovery();
+    callback apply-scene(int);
+    callback apply-color(int);
+    callback apply-fav(int, bool);
+    callback toggle-fav(int);
+    callback move-fav(int, int);
+    callback edit-color(int);
+    callback delete-color(int);
+    callback commit-brightness(float);
+    callback refresh-active();
+    callback theme-changed(int);
+    callback open-folder();
+    callback check-updates();
+    callback delete-profile();
+    callback quit();
+
+    property <int> scene-columns: root.width >= 1280px ? 3 : 2;
+    property <color> draft-tint: Colors.rgb(round(root.pr), round(root.pg), round(root.pb));
+    property <color> lamp-tint: root.dialog == "color" ? root.draft-tint : root.active-tint;
+    property <bool> lamp-lit: root.dialog == "color" || (root.has-active && root.active-power && root.active-online);
+    property <float> lamp-level: root.dialog == "color" ? 100 : root.brightness;
+    property <int> signal-bars: root.active-rssi == 0 ? 0 : root.active-rssi > -55 ? 4 : root.active-rssi > -67 ? 3 : root.active-rssi > -78 ? 2 : 1;
+
+    public function apply-theme(is-dark: bool) {
+        Theme.dark = is-dark;
+        Palette.color-scheme = is-dark ? ColorScheme.dark : ColorScheme.light;
+    }
+
+    public function touch-preview() {
+        root.preview(round(root.pr), round(root.pg), round(root.pb));
+    }
+
+    property <length> board: max(280px, root.width - 309px);
+    property <int> cols: max(4, Math.floor((root.board + 12px) / 108px));
+    property <length> cell: (root.board - 12px * (root.cols - 1)) / root.cols;
+    property <string> dismissed: "";
+    property <bool> discovery-failed: root.status == "No bulbs found on the network";
+    property <bool> status-error: root.discovery-failed || root.status == "Could not connect to the bulb";
+    property <bool> status-busy: root.discovering || root.status == root.tr.searching;
+    property <bool> status-open: root.status != "" && (root.status-error || root.status-busy || root.status != root.dismissed);
+    property <string> state-line: !root.has-active ? "" : !root.active-online ? root.tr.offline : root.active-power ? root.tr.on + "  ·  " + root.info-scene : root.tr.off;
+    property <string> dialog-title: root.dialog == "add" ? root.tr.add-title : root.dialog == "rename" ? root.tr.rename-title : root.dialog == "color" ? root.tr.color-title : root.dialog == "confirm" ? root.tr.confirm-title : root.dialog == "details" ? root.tr.info-title : root.dialog == "settings" ? root.tr.settings-title : "";
+
+    public function shift-fav(id: int, steps: int) {
+        if steps >= 4 {
+            root.move-fav(id, 1);
+            root.move-fav(id, 1);
+            root.move-fav(id, 1);
+            root.move-fav(id, 1);
+        } else if steps == 3 {
+            root.move-fav(id, 1);
+            root.move-fav(id, 1);
+            root.move-fav(id, 1);
+        } else if steps == 2 {
+            root.move-fav(id, 1);
+            root.move-fav(id, 1);
+        } else if steps == 1 {
+            root.move-fav(id, 1);
+        } else if steps <= -4 {
+            root.move-fav(id, -1);
+            root.move-fav(id, -1);
+            root.move-fav(id, -1);
+            root.move-fav(id, -1);
+        } else if steps == -3 {
+            root.move-fav(id, -1);
+            root.move-fav(id, -1);
+            root.move-fav(id, -1);
+        } else if steps == -2 {
+            root.move-fav(id, -1);
+            root.move-fav(id, -1);
+        } else if steps == -1 {
+            root.move-fav(id, -1);
+        }
+    }
+
+    public function open-color-dialog() {
+        root.editing-id = -1;
+        root.pr = 255;
+        root.pg = 160;
+        root.pb = 40;
+        root.draft = "";
+        root.dialog-error = "";
+        root.dialog = "color";
+        root.touch-preview();
+    }
+
+    init => {
+        if root.theme-index == 0 {
+            root.apply-theme(true);
+        }
+    }
+
+    changed status => {
+        if root.status-error || root.status-busy || root.status == "" {
+            status-timer.running = false;
+        } else {
+            status-timer.running = false;
+            status-timer.running = true;
+        }
+    }
+
+    status-timer := Timer {
+        interval: 4s;
+        running: false;
+        triggered => {
+            self.running = false;
+            root.dismissed = root.status;
+        }
+    }
+
+    FocusScope {
+        width: 100%;
+        height: 100%;
+        key-pressed(event) => {
+            if root.dialog != "" && event.text == Key.Escape {
+                root.dialog = "";
+                accept
+            } else {
+                reject
+            }
+        }
+
+        HorizontalLayout {
+            width: 100%;
+            height: 100%;
+
+            Rectangle {
+                width: 264px;
+                horizontal-stretch: 0;
+                background: Theme.stage;
+                VerticalLayout {
+                    padding: 16px;
+                    spacing: 12px;
+                    HorizontalLayout {
+                        spacing: 8px;
+                        alignment: start;
+                        Image {
+                            source: @image-url("../assets/tray.png");
+                            width: 15px;
+                            height: 18px;
+                            image-fit: contain;
+                            colorize: Theme.ink;
+                            horizontal-stretch: 0;
+                            vertical-stretch: 0;
+                        }
+                        Text {
+                            text: "Lumen WiZ";
+                            font-family: Theme.sans;
+                            font-size: 16px;
+                            font-weight: 600;
+                            color: Theme.ink;
+                            horizontal-alignment: left;
+                            vertical-alignment: center;
+                        }
+                    }
+
+                    bulb-scroll := ScrollView {
+                        vertical-stretch: 1;
+                        VerticalLayout {
+                            spacing: 4px;
+                            if root.bulbs.length == 0: Text {
+                                text: root.tr.empty;
+                                font-family: Theme.sans;
+                                font-size: 13px;
+                                color: Theme.muted;
+                                wrap: word-wrap;
+                                horizontal-alignment: left;
+                            }
+                            for bulb in root.bulbs: Rectangle {
+                                height: 48px;
+                                border-radius: 12px;
+                                border-width: bulb.selected ? 1px : 0px;
+                                border-color: Theme.line;
+                                background: bulb.selected ? Theme.panel : row-hit.has-hover ? Theme.panel-hover : transparent;
+                                accessible-role: button;
+                                accessible-label: bulb.name;
+                                accessible-checkable: true;
+                                accessible-checked: bulb.selected;
+                                accessible-action-default => {
+                                    root.select-bulb(bulb.ip);
+                                }
+
+                                row-hit := TouchArea {
+                                    mouse-cursor: pointer;
+                                    clicked => {
+                                        root.select-bulb(bulb.ip);
+                                    }
+                                    pointer-event(event) => {
+                                        if event.button == PointerEventButton.right && event.kind == PointerEventKind.down {
+                                            row-menu.show();
+                                        }
+                                    }
+                                }
+
+                                HorizontalLayout {
+                                    padding-left: 8px;
+                                    padding-right: 8px;
+                                    spacing: 8px;
+                                    alignment: center;
+                                    cross-axis-alignment: center;
+                                    Rectangle {
+                                        width: 10px;
+                                        height: 10px;
+                                        horizontal-stretch: 0;
+                                        vertical-stretch: 0;
+                                        border-radius: 5px;
+                                        border-width: bulb.online ? 0px : 1px;
+                                        border-color: Theme.muted;
+                                        background: !bulb.online ? transparent : bulb.power ? bulb.tint : Theme.unlit;
+                                    }
+                                    Text {
+                                        text: bulb.name;
+                                        font-family: Theme.sans;
+                                        font-size: 14px;
+                                        font-weight: 600;
+                                        color: bulb.online ? Theme.ink : Theme.muted;
+                                        overflow: elide;
+                                        horizontal-alignment: left;
+                                        vertical-alignment: center;
+                                        horizontal-stretch: 1;
+                                        vertical-stretch: 0;
+                                    }
+                                    Text {
+                                        text: bulb.online ? bulb.brightness + "%" : "";
+                                        font-family: Theme.sans;
+                                        font-size: 12px;
+                                        color: Theme.muted;
+                                        horizontal-alignment: right;
+                                        vertical-alignment: center;
+                                        horizontal-stretch: 0;
+                                        vertical-stretch: 0;
+                                    }
+                                    Rectangle {
+                                        width: 28px;
+                                        height: 28px;
+                                        horizontal-stretch: 0;
+                                        vertical-stretch: 0;
+                                        border-radius: 10px;
+                                        background: power-hit.has-hover ? Theme.panel-hover : transparent;
+                                        accessible-role: button;
+                                        accessible-label: bulb.name + " " + (bulb.power ? root.tr.on : root.tr.off);
+                                        accessible-checkable: true;
+                                        accessible-checked: bulb.power;
+                                        accessible-action-default => {
+                                            root.toggle-bulb(bulb.ip);
+                                        }
+                                        Glyph {
+                                            kind: "power";
+                                            glyph: bulb.online && bulb.power ? bulb.tint : Theme.muted;
+                                            x: (parent.width - self.width) / 2;
+                                            y: (parent.height - self.height) / 2 + 2px;
+                                        }
+                                        power-hit := TouchArea {
+                                            mouse-cursor: pointer;
+                                            clicked => {
+                                                root.toggle-bulb(bulb.ip);
+                                            }
+                                        }
+                                    }
+                                    Rectangle {
+                                        width: 28px;
+                                        height: 28px;
+                                        horizontal-stretch: 0;
+                                        vertical-stretch: 0;
+                                        border-radius: 10px;
+                                        opacity: row-hit.has-hover || more-hit.has-hover || row-menu.is-open ? 1 : 0;
+                                        background: more-hit.has-hover ? Theme.panel-hover : transparent;
+                                        accessible-role: button;
+                                        accessible-label: root.tr.rename;
+                                        Glyph {
+                                            kind: "more";
+                                            glyph: Theme.muted;
+                                            x: (parent.width - self.width) / 2;
+                                            y: (parent.height - self.height) / 2;
+                                        }
+                                        more-hit := TouchArea {
+                                            mouse-cursor: pointer;
+                                            clicked => {
+                                                row-menu.show();
+                                            }
+                                        }
+                                    }
+                                }
+
+                                row-menu := PopupWindow {
+                                    x: parent.width - self.width - 8px;
+                                    y: 40px;
+                                    width: 160px;
+                                    height: row-menu-box.preferred-height;
+                                    close-policy: close-on-click-outside;
+                                    row-menu-box := Rectangle {
+                                        background: Theme.stage;
+                                        border-radius: 12px;
+                                        border-width: 1px;
+                                        border-color: Theme.line;
+                                        VerticalLayout {
+                                            padding: 4px;
+                                            spacing: 4px;
+                                            MenuRow {
+                                                label: root.tr.rename;
+                                                clicked => {
+                                                    row-menu.close();
+                                                    root.begin-rename(bulb.ip);
+                                                }
+                                            }
+                                            MenuRow {
+                                                label: root.tr.info-title;
+                                                clicked => {
+                                                    row-menu.close();
+                                                    root.select-bulb(bulb.ip);
+                                                    root.dialog = "details";
+                                                }
+                                            }
+                                            MenuRow {
+                                                label: root.tr.delete;
+                                                danger: true;
+                                                clicked => {
+                                                    row-menu.close();
+                                                    root.begin-delete(bulb.ip);
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    Rectangle {
+                        height: 1px;
+                        background: Theme.line;
+                    }
+
+                    HorizontalLayout {
+                        spacing: 12px;
+                        alignment: start;
+                        RailButton {
+                            kind: "plus";
+                            label: root.tr.add-device;
+                            clicked => {
+                                root.dialog-error = "";
+                                root.draft = "";
+                                root.dialog = "add";
+                            }
+                        }
+                        if root.bulbs.length == 0 || root.discovering || root.discovery-failed: RailButton {
+                            kind: "search";
+                            label: root.bulbs.length == 0 ? root.tr.scan : root.tr.retry;
+                            enabled: !root.discovering;
+                            clicked => {
+                                root.retry-discovery();
+                            }
+                        }
+                        Rectangle { horizontal-stretch: 1; }
+                        RailButton {
+                            kind: "gear";
+                            label: root.tr.settings-title;
+                            clicked => {
+                                root.dialog-error = "";
+                                root.dialog = "settings";
+                            }
+                        }
+                    }
+                }
+            }
+
+            Rectangle {
+                width: 1px;
+                horizontal-stretch: 0;
+                background: Theme.line;
+            }
+
+            Rectangle {
+                horizontal-stretch: 1;
+                background: Theme.room;
+                VerticalLayout {
+                    padding: 16px;
+                    spacing: 16px;
+
+                    if !root.has-active: VerticalLayout {
+                        vertical-stretch: 1;
+                        alignment: center;
+                        spacing: 16px;
+                        Text {
+                            text: root.bulbs.length == 0 ? root.tr.empty : root.tr.no-bulb;
+                            font-family: Theme.sans;
+                            font-size: 14px;
+                            color: Theme.muted;
+                            wrap: word-wrap;
+                            horizontal-alignment: center;
+                        }
+                        if root.bulbs.length == 0: HorizontalLayout {
+                            spacing: 8px;
+                            alignment: center;
+                            TextButton {
+                                icon: "search";
+                                label: root.discovering ? root.tr.searching : root.tr.scan;
+                                primary: true;
+                                enabled: !root.discovering;
+                                clicked => {
+                                    root.retry-discovery();
+                                }
+                            }
+                            TextButton {
+                                icon: "plus";
+                                label: root.tr.add-device;
+                                enabled: !root.discovering;
+                                clicked => {
+                                    root.dialog-error = "";
+                                    root.draft = "";
+                                    root.dialog = "add";
+                                }
+                            }
+                        }
+                    }
+
+                    if root.has-active: HorizontalLayout {
+                        spacing: 16px;
+                        alignment: center;
+                        vertical-stretch: 0;
+                        lamp-button := Rectangle {
+                            width: 112px;
+                            height: 112px;
+                            horizontal-stretch: 0;
+                            border-radius: 56px;
+                            border-width: lamp-keys.has-focus ? 2px : 0px;
+                            border-color: Theme.iris;
+                            accessible-role: button;
+                            accessible-label: root.active-name + " " + (root.active-power ? root.tr.on : root.tr.off);
+                            accessible-checkable: true;
+                            accessible-checked: root.active-power;
+                            accessible-action-default => {
+                                root.toggle-bulb(root.active-ip);
+                            }
+                            forward-focus: lamp-keys;
+                            Lamp {
+                                lamp-size: 112px;
+                                lit: root.lamp-lit;
+                                tint: root.lamp-tint;
+                                level: root.lamp-level;
+                                x: 0px;
+                                y: 0px;
+                            }
+                            lamp-keys := FocusScope {
+                                x: 0px;
+                                y: 0px;
+                                width: parent.width;
+                                height: parent.height;
+                                focus-on-click: false;
+                                key-pressed(event) => {
+                                    if event.text == Key.Return || event.text == Key.Space {
+                                        root.toggle-bulb(root.active-ip);
+                                        accept
+                                    } else {
+                                        reject
+                                    }
+                                }
+                            }
+                            TouchArea {
+                                mouse-cursor: pointer;
+                                clicked => {
+                                    root.toggle-bulb(root.active-ip);
+                                }
+                            }
+                        }
+                        VerticalLayout {
+                            spacing: 4px;
+                            horizontal-stretch: 1;
+                            alignment: center;
+                            Text {
+                                text: root.active-name;
+                                font-family: Theme.sans;
+                                font-size: 22px;
+                                font-weight: 600;
+                                color: Theme.ink;
+                                overflow: elide;
+                                horizontal-alignment: left;
+                            }
+                            Text {
+                                text: root.state-line;
+                                font-family: Theme.sans;
+                                font-size: 13px;
+                                color: Theme.muted;
+                                overflow: elide;
+                                horizontal-alignment: left;
+                            }
+                        }
+                    }
+
+                    if root.has-active: VerticalLayout {
+                        spacing: 8px;
+                        vertical-stretch: 0;
+                        HorizontalLayout {
+                            alignment: center;
+                            spacing: 8px;
+                            Text {
+                                text: root.tr.brightness;
+                                font-family: Theme.sans;
+                                font-size: 13px;
+                                color: Theme.muted;
+                                vertical-alignment: center;
+                                horizontal-stretch: 0;
+                            }
+                            Rectangle { horizontal-stretch: 1; }
+                            Text {
+                                text: round(root.brightness) + "%";
+                                font-family: Theme.sans;
+                                font-size: 24px;
+                                font-weight: 600;
+                                color: Theme.ink;
+                                horizontal-alignment: right;
+                                vertical-alignment: center;
+                                horizontal-stretch: 0;
+                            }
+                        }
+                        RangeSlider {
+                            value <=> root.brightness;
+                            minimum: 1;
+                            maximum: 100;
+                            label: root.tr.brightness;
+                            track: root.lamp-lit ? root.lamp-tint : Theme.muted;
+                            released(v) => {
+                                root.brightness = v;
+                                root.commit-brightness(v);
+                            }
+                        }
+                    }
+
+                    if root.has-active: scene-scroll := ScrollView {
+                        vertical-stretch: 1;
+                        VerticalLayout {
+                            width: root.board;
+                            spacing: 16px;
+                            Text {
+                                text: root.tr.favorites;
+                                font-family: Theme.sans;
+                                font-size: 13px;
+                                color: Theme.muted;
+                                horizontal-alignment: left;
+                            }
+                            if root.favorites.length == 0: Text {
+                                text: root.tr.no-favorites;
+                                font-family: Theme.sans;
+                                font-size: 12px;
+                                color: Theme.muted;
+                                wrap: word-wrap;
+                                horizontal-alignment: left;
+                            }
+                            if root.favorites.length > 0: GridLayout {
+                                width: root.board;
+                                spacing: 12px;
+                                for fav[index] in root.favorites: SwatchTile {
+                                    col: Math.mod(index, root.cols);
+                                    row: Math.floor(index / root.cols);
+                                    tile-width: root.cell;
+                                    tint: !fav.custom && fav.id == root.active-scene && root.active-scene != 0 ? root.active-tint : fav.swatch;
+                                    label: fav.name;
+                                    active: !fav.custom && fav.id == root.active-scene && root.active-power;
+                                    starred: true;
+                                    draggable: true;
+                                    star-label: root.tr.unfavorite;
+                                    dropped(dx) => {
+                                        if round(dx / (root.cell + 12px)) == 0 {
+                                            root.apply-fav(fav.id, fav.custom);
+                                        } else {
+                                            root.shift-fav(fav.id, round(dx / (root.cell + 12px)));
+                                        }
+                                    }
+                                    starred-toggle => {
+                                        root.toggle-fav(fav.id);
+                                    }
+                                }
+                            }
+
+                            if root.show-scenes: GridLayout {
+                                width: root.board;
+                                spacing: 12px;
+                                for scene[index] in root.scenes: SwatchTile {
+                                    col: Math.mod(index, root.cols);
+                                    row: Math.floor(index / root.cols);
+                                    tile-width: root.cell;
+                                    tint: scene.id == root.active-scene && root.active-scene != 0 ? root.active-tint : scene.swatch;
+                                    label: scene.name;
+                                    active: scene.id == root.active-scene && root.active-scene != 0 && root.active-power;
+                                    starred: scene.favorite;
+                                    star-label: scene.favorite ? root.tr.unfavorite : root.tr.favorite;
+                                    chosen => {
+                                        root.apply-scene(scene.id);
+                                    }
+                                    starred-toggle => {
+                                        root.toggle-fav(scene.id);
+                                    }
+                                }
+                            }
+
+                            if root.show-colors: GridLayout {
+                                width: root.board;
+                                spacing: 12px;
+                                for color[index] in root.colors: SwatchTile {
+                                    col: Math.mod(index, root.cols);
+                                    row: Math.floor(index / root.cols);
+                                    tile-width: root.cell;
+                                    tint: color.swatch;
+                                    label: color.name;
+                                    active: root.active-power && color.r == root.active-r && color.g == root.active-g && color.b == root.active-b;
+                                    starred: color.favorite;
+                                    editable: true;
+                                    star-label: color.favorite ? root.tr.unfavorite : root.tr.favorite;
+                                    rename-label: root.tr.rename;
+                                    remove-label: root.tr.delete;
+                                    chosen => {
+                                        root.apply-color(color.id);
+                                    }
+                                    starred-toggle => {
+                                        root.toggle-fav(color.id);
+                                    }
+                                    rename => {
+                                        root.edit-color(color.id);
+                                    }
+                                    remove => {
+                                        root.delete-color(color.id);
+                                    }
+                                }
+                                SwatchTile {
+                                    col: Math.mod(root.colors.length, root.cols);
+                                    row: Math.floor(root.colors.length / root.cols);
+                                    tile-width: root.cell;
+                                    plus: true;
+                                    show-star: false;
+                                    label: root.tr.add-color;
+                                    chosen => {
+                                        root.open-color-dialog();
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    if root.status-open: HorizontalLayout {
+                        spacing: 8px;
+                        alignment: center;
+                        Text {
+                            text: root.status;
+                            font-family: Theme.sans;
+                            font-size: 12px;
+                            color: root.status-error ? Theme.danger : Theme.muted;
+                            wrap: word-wrap;
+                            horizontal-alignment: left;
+                            vertical-alignment: center;
+                            horizontal-stretch: 1;
+                        }
+                        if root.discovery-failed && !root.discovering: TextButton {
+                            compact: true;
+                            label: root.tr.retry;
+                            clicked => {
+                                root.retry-discovery();
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        if root.dialog != "": Rectangle {
+            width: 100%;
+            height: 100%;
+            background: #10141ccc;
+            TouchArea {
+                clicked => {
+                    root.dialog = "";
+                }
+            }
+
+            Rectangle {
+                width: 380px;
+                height: dialog-col.preferred-height;
+                x: (parent.width - self.width) / 2;
+                y: max(16px, (parent.height - self.height) / 2);
+                background: Theme.stage;
+                border-radius: 16px;
+                border-width: 1px;
+                border-color: Theme.line;
+                TouchArea { }
+
+                dialog-col := VerticalLayout {
+                    padding: 20px;
+                    spacing: 16px;
+                    alignment: start;
+                    Text {
+                        text: root.dialog-title;
+                        font-family: Theme.sans;
+                        font-size: 20px;
+                        font-weight: 600;
+                        color: Theme.ink;
+                        horizontal-alignment: left;
+                    }
+
+                    if root.dialog == "add" || root.dialog == "rename": VerticalLayout {
+                        spacing: 8px;
+                        Text {
+                            text: root.dialog == "add" ? root.tr.ip : root.tr.color-name;
+                            font-family: Theme.sans;
+                            font-size: 13px;
+                            color: Theme.muted;
+                            horizontal-alignment: left;
+                        }
+                        LineEdit {
+                            font-family: Theme.sans;
+                            accessible-label: root.dialog == "add" ? root.tr.ip : root.tr.rename-title;
+                            placeholder-text: root.dialog == "add" ? root.tr.ip-hint : root.tr.name-hint;
+                            text <=> root.draft;
+                            accepted => {
+                                if root.dialog == "add" {
+                                    root.submit-add(root.draft);
+                                } else {
+                                    root.submit-rename(root.draft);
+                                }
+                            }
+                        }
+                    }
+
+                    if root.dialog == "color": VerticalLayout {
+                        spacing: 12px;
+                        HorizontalLayout {
+                            spacing: 12px;
+                            alignment: center;
+                            Lamp {
+                                lamp-size: 56px;
+                                lit: true;
+                                tint: root.draft-tint;
+                                level: 100;
+                            }
+                            VerticalLayout {
+                                spacing: 4px;
+                                horizontal-stretch: 1;
+                                alignment: center;
+                                Text {
+                                    text: root.tr.color-name;
+                                    font-family: Theme.sans;
+                                    font-size: 13px;
+                                    color: Theme.muted;
+                                    horizontal-alignment: left;
+                                }
+                                LineEdit {
+                                    font-family: Theme.sans;
+                                    accessible-label: root.tr.color-name;
+                                    placeholder-text: root.tr.color-name;
+                                    text <=> root.draft;
+                                    accepted => {
+                                        root.save-color(root.draft, round(root.pr), round(root.pg), round(root.pb), root.editing-id);
+                                    }
+                                }
+                            }
+                        }
+                        Text {
+                            text: root.tr.red + "  " + round(root.pr);
+                            font-family: Theme.sans;
+                            font-size: 13px;
+                            color: Theme.ink;
+                            horizontal-alignment: left;
+                        }
+                        RangeSlider {
+                            minimum: 0;
+                            maximum: 255;
+                            value <=> root.pr;
+                            label: root.tr.red;
+                            track: #E15D57;
+                            moved(_) => {
+                                root.touch-preview();
+                            }
+                            released(_) => {
+                                root.touch-preview();
+                            }
+                        }
+                        Text {
+                            text: root.tr.green + "  " + round(root.pg);
+                            font-family: Theme.sans;
+                            font-size: 13px;
+                            color: Theme.ink;
+                            horizontal-alignment: left;
+                        }
+                        RangeSlider {
+                            minimum: 0;
+                            maximum: 255;
+                            value <=> root.pg;
+                            label: root.tr.green;
+                            track: #2F9E62;
+                            moved(_) => {
+                                root.touch-preview();
+                            }
+                            released(_) => {
+                                root.touch-preview();
+                            }
+                        }
+                        Text {
+                            text: root.tr.blue + "  " + round(root.pb);
+                            font-family: Theme.sans;
+                            font-size: 13px;
+                            color: Theme.ink;
+                            horizontal-alignment: left;
+                        }
+                        RangeSlider {
+                            minimum: 0;
+                            maximum: 255;
+                            value <=> root.pb;
+                            label: root.tr.blue;
+                            track: #3A74D8;
+                            moved(_) => {
+                                root.touch-preview();
+                            }
+                            released(_) => {
+                                root.touch-preview();
+                            }
+                        }
+                    }
+
+                    if root.dialog == "confirm": Text {
+                        text: root.dialog-body;
+                        font-family: Theme.sans;
+                        font-size: 14px;
+                        color: Theme.ink;
+                        wrap: word-wrap;
+                        horizontal-alignment: left;
+                    }
+
+                    if root.dialog == "details": VerticalLayout {
+                        spacing: 4px;
+                        if !root.has-active: Text {
+                            text: root.tr.info-missing;
+                            font-family: Theme.sans;
+                            font-size: 13px;
+                            color: Theme.muted;
+                            wrap: word-wrap;
+                            horizontal-alignment: left;
+                        }
+                        if root.has-active: ScrollView {
+                            height: min(280px, detail-col.preferred-height);
+                            detail-col := VerticalLayout {
+                                spacing: 0px;
+                                Fact { label: root.tr.module; value: root.info-module; }
+                                Fact { label: root.tr.ip; value: root.info-ip; }
+                                Fact { label: root.tr.port; value: root.info-port; }
+                                Fact { label: root.tr.mac; value: root.info-mac; }
+                                Fact { label: root.tr.state; value: !root.active-online ? root.tr.offline : root.info-state; }
+                                Fact { label: root.tr.scene; value: root.info-scene; }
+                                Fact { label: root.tr.firmware; value: root.info-fw; }
+                                Fact { label: root.tr.home; value: root.info-home; }
+                                Fact { label: root.tr.room; value: root.info-room; }
+                                Fact { label: root.tr.signal; value: root.info-rssi; }
+                            }
+                        }
+                    }
+
+                    if root.dialog == "settings": VerticalLayout {
+                        spacing: 0px;
+                        Text {
+                            text: root.tr.theme;
+                            font-family: Theme.sans;
+                            font-size: 12px;
+                            font-weight: 600;
+                            color: Theme.muted;
+                            horizontal-alignment: left;
+                        }
+                        Rectangle { height: 8px; }
+                        Rectangle {
+                            border-radius: 12px;
+                            background: Theme.track;
+                            HorizontalLayout {
+                                padding: 4px;
+                                spacing: 4px;
+                                Segment {
+                                    horizontal-stretch: 1;
+                                    label: root.tr.theme-dark;
+                                    active: root.theme-index == 0;
+                                    clicked => {
+                                        root.theme-index = 0;
+                                        root.apply-theme(true);
+                                        root.theme-changed(0);
+                                    }
+                                }
+                                Segment {
+                                    horizontal-stretch: 1;
+                                    label: root.tr.theme-light;
+                                    active: root.theme-index == 1;
+                                    clicked => {
+                                        root.theme-index = 1;
+                                        root.apply-theme(false);
+                                        root.theme-changed(1);
+                                    }
+                                }
+                            }
+                        }
+                        Rectangle { height: 16px; }
+                        Rectangle { height: 1px; background: Theme.line; }
+                        Rectangle { height: 16px; }
+                        Text {
+                            text: "Data";
+                            font-family: Theme.sans;
+                            font-size: 12px;
+                            font-weight: 600;
+                            color: Theme.muted;
+                            horizontal-alignment: left;
+                        }
+                        Rectangle { height: 8px; }
+                        HorizontalLayout {
+                            spacing: 8px;
+                            alignment: start;
+                            TextButton {
+                                label: root.tr.open-folder;
+                                clicked => {
+                                    root.open-folder();
+                                }
+                            }
+                            TextButton {
+                                label: root.tr.updates;
+                                clicked => {
+                                    root.check-updates();
+                                }
+                            }
+                        }
+                        Rectangle { height: 16px; }
+                        Rectangle { height: 1px; background: Theme.line; }
+                        Rectangle { height: 16px; }
+                        Rectangle {
+                            border-radius: 12px;
+                            border-width: 1px;
+                            border-color: Theme.danger;
+                            VerticalLayout {
+                                padding: 16px;
+                                spacing: 8px;
+                                Text {
+                                    text: root.tr.delete-profile;
+                                    font-family: Theme.sans;
+                                    font-size: 16px;
+                                    font-weight: 600;
+                                    color: Theme.danger;
+                                    horizontal-alignment: left;
+                                }
+                                Text {
+                                    text: root.tr.delete-profile-body;
+                                    font-family: Theme.sans;
+                                    font-size: 13px;
+                                    color: Theme.muted;
+                                    wrap: word-wrap;
+                                    horizontal-alignment: left;
+                                }
+                                Rectangle { height: 4px; }
+                                TextButton {
+                                    label: root.tr.delete-profile;
+                                    danger: true;
+                                    solid: true;
+                                    clicked => {
+                                        root.delete-profile();
+                                    }
+                                }
+                            }
+                        }
+                        Rectangle { height: 16px; }
+                        Rectangle { height: 1px; background: Theme.line; }
+                        Rectangle { height: 16px; }
+                        Text {
+                            text: root.tr.about-title;
+                            font-family: Theme.sans;
+                            font-size: 12px;
+                            font-weight: 600;
+                            color: Theme.muted;
+                            horizontal-alignment: left;
+                        }
+                        Rectangle { height: 8px; }
+                        VerticalLayout {
+                            spacing: 8px;
+                            Text {
+                                text: root.tr.version + " " + root.version-text;
+                                font-family: Theme.sans;
+                                font-size: 13px;
+                                font-weight: 600;
+                                color: Theme.ink;
+                                horizontal-alignment: left;
+                            }
+                            Text {
+                                text: root.tr.disclaimer;
+                                font-family: Theme.sans;
+                                font-size: 12px;
+                                color: Theme.muted;
+                                wrap: word-wrap;
+                                horizontal-alignment: left;
+                            }
+                            Text {
+                                text: root.tr.license;
+                                font-family: Theme.sans;
+                                font-size: 12px;
+                                color: Theme.muted;
+                                wrap: word-wrap;
+                                horizontal-alignment: left;
+                            }
+                            Text {
+                                text: root.tr.close-hint;
+                                font-family: Theme.sans;
+                                font-size: 12px;
+                                color: Theme.muted;
+                                wrap: word-wrap;
+                                horizontal-alignment: left;
+                            }
+                        }
+                    }
+
+                    if root.dialog-error != "": Text {
+                        text: root.dialog-error;
+                        font-family: Theme.sans;
+                        font-size: 13px;
+                        color: Theme.danger;
+                        wrap: word-wrap;
+                        horizontal-alignment: left;
+                    }
+
+                    HorizontalLayout {
+                        alignment: end;
+                        spacing: 8px;
+                        TextButton {
+                            label: root.tr.cancel;
+                            clicked => {
+                                root.dialog = "";
+                            }
+                        }
+                        if root.dialog == "add": TextButton {
+                            label: root.tr.add;
+                            primary: true;
+                            clicked => {
+                                root.submit-add(root.draft);
+                            }
+                        }
+                        if root.dialog == "rename": TextButton {
+                            label: root.tr.save;
+                            primary: true;
+                            clicked => {
+                                root.submit-rename(root.draft);
+                            }
+                        }
+                        if root.dialog == "color": TextButton {
+                            label: root.tr.save;
+                            primary: true;
+                            clicked => {
+                                root.save-color(root.draft, round(root.pr), round(root.pg), round(root.pb), root.editing-id);
+                            }
+                        }
+                        if root.dialog == "confirm": TextButton {
+                            label: root.tr.delete;
+                            danger: true;
+                            solid: true;
+                            clicked => {
+                                root.confirm-delete();
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+export component AppTray inherits SystemTrayIcon {
+    icon: @image-url("../assets/tray.png");
+    tooltip: "Lumen WiZ";
+    in-out property <string> show-label: "Show";
+    in-out property <string> toggle-label: "Toggle bulb";
+    in-out property <string> quit-label: "Quit";
+    callback show-window();
+    callback toggle-power();
+    callback quit();
+
+    Menu {
+        MenuItem {
+            title: root.show-label;
+            activated => {
+                root.show-window();
+            }
+        }
+
+        MenuItem {
+            title: root.toggle-label;
+            activated => {
+                root.toggle-power();
+            }
+        }
+
+        MenuSeparator { }
+
+        MenuItem {
+            title: root.quit-label;
+            activated => {
+                root.quit();
+            }
+        }
+    }
+}
+
+export component AlreadyRunning inherits Window {
+    title: "Lumen WiZ";
+    preferred-width: 420px;
+    preferred-height: 180px;
+    background: Theme.stage;
+    default-font-family: "Plus Jakarta Sans";
+    VerticalLayout {
+        padding: 28px;
+        spacing: 8px;
+        alignment: center;
+        Text {
+            text: "Lumen WiZ is already running";
+            font-family: Theme.sans;
+            font-size: 20px;
+            font-weight: 600;
+            color: Theme.ink;
+            horizontal-alignment: left;
+        }
+
+        Text {
+            text: "Use the Lumen WiZ icon in the menu bar to show the window.";
+            font-family: Theme.sans;
+            font-size: 13px;
+            color: Theme.muted;
+            wrap: word-wrap;
+            horizontal-alignment: left;
+        }
+    }
+}
