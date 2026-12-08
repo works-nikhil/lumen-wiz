@@ -9,6 +9,8 @@ Fast, lightweight desktop app for Philips WiZ bulbs. It finds bulbs on your loca
 
 Lumen WiZ is not affiliated with WiZ or Signify.
 
+![Lumen WiZ demo](assets/demo.gif)
+
 ## Features
 
 - Search the local network for bulbs, or add one by IP address
@@ -19,6 +21,12 @@ Lumen WiZ is not affiliated with WiZ or Signify.
 - Dark and light themes
 - Stay in the menu bar after the window is closed
 - Native Rust app with a small Slint interface
+
+## Screenshots
+
+![Lumen WiZ main window](assets/screenshot-main.png)
+
+![Creating a custom color](assets/screenshot-custom-color.png)
 
 ## Download
 
@@ -68,7 +76,6 @@ Names, favorites, custom colors, and theme are stored on this computer:
 
 ## Roadmap
 
-- Screenshots
 - Intel Mac build
 - Windows build
 
