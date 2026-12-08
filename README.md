@@ -30,13 +30,15 @@ Lumen WiZ is not affiliated with WiZ or Signify.
 
 ## Download
 
-The current build is for Apple Silicon Macs (M1 or later).
+Builds are available for Apple Silicon Macs (M1 or later) and Windows 10/11 (x64).
 
 **[Download the latest release](https://github.com/works-nikhil/lumen-wiz/releases/latest)**
 
-Open the disk image, drag **Lumen WiZ** to Applications, then open it. The first time, macOS may say the app is from an unidentified developer. Control-click the app, choose **Open**, then **Open** again. Allow local network access when macOS asks, so the app can find bulbs.
+**Mac:** Open the disk image, drag **Lumen WiZ** to Applications, then open it. The first time, macOS may say the app is from an unidentified developer. Control-click the app, choose **Open**, then **Open** again. Allow local network access when macOS asks, so the app can find bulbs.
 
-Intel Mac and Windows builds are not published yet. Those systems can build from source.
+**Windows:** Download `LumenWiZ-0.1.0-windows.zip`, unzip it, and run **LumenWiZ.exe**. The app is not code-signed, so Windows SmartScreen may say "Windows protected your PC". Choose **More info**, then **Run anyway**. Allow access on your private network if Windows Firewall asks, so the app can find bulbs.
+
+An Intel Mac build is not published yet. Intel Macs can build from source.
 
 ## Building
 
@@ -77,7 +79,6 @@ Names, favorites, custom colors, and theme are stored on this computer:
 ## Roadmap
 
 - Intel Mac build
-- Windows build
 
 ## Stack
 
